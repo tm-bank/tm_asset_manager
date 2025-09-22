@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use clap::{Parser, Subcommand};
 use owo_colors::{AnsiColors, DynColors, OwoColorize};
 #[derive(Parser, Debug)]
@@ -10,7 +12,10 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Commands {
-    Sync {},
+    Sync {
+        #[arg(short, long)]
+        config_path: PathBuf,
+    },
 }
 
 pub fn log_header(header: &str, message: &str, depth: u8, color: Option<DynColors>) {

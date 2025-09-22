@@ -1,2 +1,2 @@
-# tm_asset_manager
-> Create re-useable configuration files to fetch a list of items from ItemExchange
+# tm-asset-manager
+> A lightweight tool for managing and reusing configuration files that automate fetching item lists from ItemExchange.

@@ -7,4 +7,6 @@ edition = "2024"
 clap = { version = "4.5.48", features = ["derive"] }
 owo-colors = "4.2.2"
 reqwest = "0.12.23"
+serde = { version = "1.0.226", features = ["derive"] }
+serde_yaml = "0.9.34"
 tempfile = "3.22.0"
