@@ -1,4 +1,4 @@
-use std::{fs, io, path::PathBuf};
+use std::{collections::HashSet, fs, io, path::{Path, PathBuf}};
 
 use zip::ZipArchive;
 
@@ -41,10 +41,50 @@ pub fn reset_managed_dir(dir_name: &String, path: &PathBuf) -> Result<(), String
 }
 
 pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<PathBuf, String> {
-    let file = fs::File::open(archive_path)
-        .map_err(|e| format!("Failed to open archive '{}': {}", archive_path.display(), e))?;
+    let file_for_analysis = fs::File::open(archive_path).map_err(|e| {
+        format!(
+            "Failed to open archive '{}': {}",
+            archive_path.display(),
+            e
+        )
+    })?;
+    
+    let archive_for_analysis = ZipArchive::new(file_for_analysis).map_err(|e| {
+        format!(
+            "Failed to read zip archive '{}': {}",
+            archive_path.display(),
+            e
+        )
+    })?;
 
-    let mut archive = ZipArchive::new(file).map_err(|e| {
+    let root_items: HashSet<_> = archive_for_analysis
+        .file_names()
+        .filter_map(|name| Path::new(name).components().next())
+        .map(|comp| comp.as_os_str().to_owned())
+        .collect();
+
+    let final_out_path = if root_items.len() > 1 {
+        let archive_name = archive_path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("archive_contents");
+        out_path.join(archive_name)
+    } else {
+        out_path.clone()
+    };
+    
+    fs::create_dir_all(&final_out_path)
+        .map_err(|e| format!("Failed to create output directory '{}': {}", final_out_path.display(), e))?;
+
+    let file_for_extraction = fs::File::open(archive_path).map_err(|e| {
+        format!(
+            "Failed to re-open archive for extraction '{}': {}",
+            archive_path.display(),
+            e
+        )
+    })?;
+
+    let mut archive = ZipArchive::new(file_for_extraction).map_err(|e| {
         format!(
             "Failed to read zip archive '{}': {}",
             archive_path.display(),
@@ -55,14 +95,8 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
     for i in 0..archive.len() {
         let mut file_in_archive = archive.by_index(i).map_err(|e| e.to_string())?;
 
-        if file_in_archive.name().starts_with("__MACOSX")
-            || file_in_archive.name().ends_with(".DS_Store")
-        {
-            continue;
-        }
-
         let outpath = match file_in_archive.enclosed_name() {
-            Some(path) => out_path.join(path),
+            Some(path) => final_out_path.join(path),
             None => continue,
         };
 
@@ -80,5 +114,5 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
         }
     }
 
-    Ok(out_path.clone())
+    Ok(final_out_path)
 }

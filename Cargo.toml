@@ -1,7 +1,7 @@
 [package]
 name = "tm_asset_manager"
 description = "Create re-useable configuration files to sync items and blocks for Trackmania mapping"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT"
 edition = "2024"
 
