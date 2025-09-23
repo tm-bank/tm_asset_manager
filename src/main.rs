@@ -82,32 +82,16 @@ async fn main() {
             );
 
             let trackmania_folder = PathBuf::from(&config.tm_path);
-
-            if let Err(e) = manager::validate_folder(&trackmania_folder) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
-
-            let blocks_folder_path = trackmania_folder.join("Blocks/");
-
-            if let Err(e) = manager::validate_folder(&blocks_folder_path) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
-
             let items_folder_path = trackmania_folder.join("Items/");
-
-            if let Err(e) = manager::validate_folder(&items_folder_path) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
-
+            let blocks_folder_path = trackmania_folder.join("Blocks/");
             let macroblocks_folder_path = blocks_folder_path.join("Stadium/");
 
-            if let Err(e) = manager::validate_folder(&macroblocks_folder_path) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
+            validate_directories!(
+                &trackmania_folder,
+                &items_folder_path,
+                &blocks_folder_path,
+                &macroblocks_folder_path
+            );
 
             log_nq!(
                 cli,
@@ -121,22 +105,12 @@ async fn main() {
                 Some(cli::CLI_BLUE_HEADER)
             );
 
-            if let Err(e) = manager::reset_managed_dir(&config.subdir_name, &items_folder_path) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
-
-            if let Err(e) = manager::reset_managed_dir(&config.subdir_name, &blocks_folder_path) {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
-
-            if let Err(e) =
-                manager::reset_managed_dir(&config.subdir_name, &macroblocks_folder_path)
-            {
-                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
-                exit(1);
-            }
+            reset_directories!(
+                &config.subdir_name,
+                &items_folder_path,
+                &blocks_folder_path,
+                &macroblocks_folder_path
+            );
 
             let client = match reqwest::Client::builder()
                 .user_agent(APP_USER_AGENT)

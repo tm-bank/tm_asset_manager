@@ -1,8 +1,12 @@
-use std::{collections::HashSet, fs, io, path::{Path, PathBuf}};
+use std::{
+    collections::HashSet,
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 use zip::ZipArchive;
 
-pub fn validate_folder(path: &PathBuf) -> Result<(), String> {
+pub fn validate_directory(path: &PathBuf) -> Result<(), String> {
     if !path.exists() {
         return Err(format!("Path does not exist: {}", path.display()));
     }
@@ -41,14 +45,9 @@ pub fn reset_managed_dir(dir_name: &String, path: &PathBuf) -> Result<(), String
 }
 
 pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<PathBuf, String> {
-    let file_for_analysis = fs::File::open(archive_path).map_err(|e| {
-        format!(
-            "Failed to open archive '{}': {}",
-            archive_path.display(),
-            e
-        )
-    })?;
-    
+    let file_for_analysis = fs::File::open(archive_path)
+        .map_err(|e| format!("Failed to open archive '{}': {}", archive_path.display(), e))?;
+
     let archive_for_analysis = ZipArchive::new(file_for_analysis).map_err(|e| {
         format!(
             "Failed to read zip archive '{}': {}",
@@ -72,9 +71,14 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
     } else {
         out_path.clone()
     };
-    
-    fs::create_dir_all(&final_out_path)
-        .map_err(|e| format!("Failed to create output directory '{}': {}", final_out_path.display(), e))?;
+
+    fs::create_dir_all(&final_out_path).map_err(|e| {
+        format!(
+            "Failed to create output directory '{}': {}",
+            final_out_path.display(),
+            e
+        )
+    })?;
 
     let file_for_extraction = fs::File::open(archive_path).map_err(|e| {
         format!(
@@ -115,4 +119,35 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
     }
 
     Ok(final_out_path)
+}
+
+#[macro_export]
+macro_rules! validate_directory {
+    ($dir_path:expr) => {
+        if let Err(e) = manager::validate_directory($dir_path) {
+            cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
+            exit(1);
+        }
+    };
+}
+
+#[macro_export]
+macro_rules! validate_directories {
+    ($( $x:expr ),*) => {
+        $(
+            validate_directory!($x);
+        )*
+    };
+}
+
+#[macro_export]
+macro_rules! reset_directories {
+    ($subdir_name:expr, $( $x:expr ),*) => {
+        $(
+            if let Err(e) = manager::reset_managed_dir($subdir_name, $x) {
+                cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
+                exit(1);
+            }
+        )*
+    };
 }
