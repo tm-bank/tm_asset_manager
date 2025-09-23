@@ -1,2 +1,2 @@
 # tm-asset-manager
-> A lightweight tool for managing and reusing configuration files that automate fetching item lists from ItemExchange.
+> Create re-useable configuration files to sync items and blocks for Trackmania mapping 
