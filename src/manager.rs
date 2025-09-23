@@ -1,8 +1,4 @@
-use std::{
-    collections::HashSet,
-    fs, io,
-    path::{Path, PathBuf},
-};
+use std::{fs, io, path::PathBuf};
 
 use zip::ZipArchive;
 
@@ -56,30 +52,14 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
         )
     })?;
 
-    let mut top_level_dirs = HashSet::new();
-    for i in 0..archive.len() {
-        let file = archive.by_index(i).unwrap();
-        if file.name().starts_with("__MACOSX") || file.name().ends_with(".DS_Store") {
-            continue;
-        }
-        if let Some(first_comp) = Path::new(file.name()).components().next() {
-            if let std::path::Component::Normal(comp_os_str) = first_comp {
-                top_level_dirs.insert(comp_os_str.to_string_lossy().into_owned());
-            }
-        }
-    }
-
-    if top_level_dirs.len() != 1 {
-        return Err(format!(
-            "Archive must contain exactly one root folder, but found {}: {:?}",
-            top_level_dirs.len(),
-            top_level_dirs
-        ));
-    }
-    let root_folder_name = top_level_dirs.into_iter().next().unwrap();
-
     for i in 0..archive.len() {
         let mut file_in_archive = archive.by_index(i).map_err(|e| e.to_string())?;
+
+        if file_in_archive.name().starts_with("__MACOSX")
+            || file_in_archive.name().ends_with(".DS_Store")
+        {
+            continue;
+        }
 
         let outpath = match file_in_archive.enclosed_name() {
             Some(path) => out_path.join(path),
@@ -100,6 +80,5 @@ pub fn extract_archive(archive_path: &PathBuf, out_path: &PathBuf) -> Result<Pat
         }
     }
 
-    let final_path = out_path.join(&root_folder_name);
-    Ok(final_path)
+    Ok(out_path.clone())
 }
