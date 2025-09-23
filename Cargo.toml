@@ -1,5 +1,6 @@
 [package]
 name = "tm_asset_manager"
+description = "Create re-useable configuration files to sync items and blocks for Trackmania mapping"
 version = "0.1.0"
 edition = "2024"
 
@@ -13,3 +14,4 @@ serde = { version = "1.0.226", features = ["derive"] }
 serde_yaml = "0.9.34"
 tempfile = "3.22.0"
 tokio = { version = "1.47.1", features = ["full"] }
+zip = "5.1.1"

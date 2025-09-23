@@ -7,6 +7,7 @@ pub struct Config {
     pub subdir_name: String,
     pub tm_path: String,
     pub blocks: Vec<String>,
+    pub macroblocks: Vec<String>,
     pub items: Vec<String>,
 }
 
