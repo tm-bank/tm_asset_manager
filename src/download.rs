@@ -1,7 +1,7 @@
-use std::{cmp::min, path::PathBuf};
 use futures_util::StreamExt;
 use indicatif::{ProgressBar, ProgressStyle};
 use reqwest::Client;
+use std::{cmp::min, path::PathBuf};
 use tokio::io::AsyncWriteExt;
 
 pub async fn download(client: &Client, url: &str, path: &PathBuf) -> Result<(), String> {

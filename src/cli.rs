@@ -26,8 +26,6 @@ pub fn log_header(header: &str, message: &str, depth: u8, color: Option<DynColor
     println!("{}[{}] {}", " ".repeat(depth as usize), header_str, message);
 }
 
-pub const CLI_PURPLE_HEADER: DynColors = DynColors::Ansi(AnsiColors::Magenta);
 pub const CLI_GREEN_HEADER: DynColors = DynColors::Ansi(AnsiColors::Green);
 pub const CLI_RED_HEADER: DynColors = DynColors::Ansi(AnsiColors::Red);
 pub const CLI_BLUE_HEADER: DynColors = DynColors::Ansi(AnsiColors::Blue);
-pub const CLI_YELLOW_HEADER: DynColors = DynColors::Ansi(AnsiColors::Yellow);

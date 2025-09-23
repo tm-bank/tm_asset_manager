@@ -250,7 +250,8 @@ async fn main() {
                 {
                     cli::log_header(
                         "ERR",
-                        format!("Failed to download macroblock with id '{}': {}", item, &e).as_str(),
+                        format!("Failed to download macroblock with id '{}': {}", item, &e)
+                            .as_str(),
                         0,
                         Some(cli::CLI_RED_HEADER),
                     );
@@ -266,7 +267,6 @@ async fn main() {
                         exit(1);
                     }
                 }
-                
             }
 
             if !cli.quiet {
