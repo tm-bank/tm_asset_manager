@@ -16,20 +16,27 @@ const IX_DOWNLOAD_PATH: &str = "set/download/";
 
 const APP_USER_AGENT: &str = concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION"),);
 
+macro_rules! log_nq {
+    ($cli:expr, $header:expr, $msg:expr, $indent:expr, $color:expr) => {
+        if !$cli.quiet {
+            cli::log_header($header, $msg, $indent, $color);
+        }
+    };
+}
+
 #[tokio::main]
 async fn main() {
     let cli = Cli::parse();
 
     match cli.command {
         cli::Commands::Sync { config_path } => {
-            if !cli.quiet {
-                cli::log_header(
-                    "CMD-SYNC",
-                    "Starting file sync...",
-                    0,
-                    Some(cli::CLI_GREEN_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "CMD-SYNC",
+                "Starting file sync...",
+                0,
+                Some(cli::CLI_GREEN_HEADER)
+            );
 
             let temp_dir = match Builder::new().prefix(TMAM_TEMP_DIR).tempdir() {
                 Ok(dir) => dir,
@@ -61,19 +68,18 @@ async fn main() {
                 }
             };
 
-            if !cli.quiet {
-                cli::log_header(
-                    "INFO",
-                    format!(
-                        "Found {} item(s), and {} block(s) present in config",
-                        config.items.len(),
-                        config.blocks.len()
-                    )
-                    .as_str(),
-                    0,
-                    Some(cli::CLI_BLUE_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "INFO",
+                format!(
+                    "Found {} item(s), and {} block(s) present in config",
+                    config.items.len(),
+                    config.blocks.len()
+                )
+                .as_str(),
+                0,
+                Some(cli::CLI_BLUE_HEADER)
+            );
 
             let trackmania_folder = PathBuf::from(&config.tm_path);
 
@@ -103,18 +109,17 @@ async fn main() {
                 exit(1);
             }
 
-            if !cli.quiet {
-                cli::log_header(
-                    "INFO",
-                    format!(
-                        "Resetting managed directories with name '{}'...",
-                        &config.subdir_name
-                    )
-                    .as_str(),
-                    0,
-                    Some(cli::CLI_BLUE_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "INFO",
+                format!(
+                    "Resetting managed directories with name '{}'...",
+                    &config.subdir_name
+                )
+                .as_str(),
+                0,
+                Some(cli::CLI_BLUE_HEADER)
+            );
 
             if let Err(e) = manager::reset_managed_dir(&config.subdir_name, &items_folder_path) {
                 cli::log_header("ERR", &e, 0, Some(cli::CLI_RED_HEADER));
@@ -155,14 +160,13 @@ async fn main() {
             let managed_blocks_path = blocks_folder_path.join(&config.subdir_name);
             let managed_macroblocks_path = macroblocks_folder_path.join(&config.subdir_name);
 
-            if !cli.quiet {
-                cli::log_header(
-                    "CMD-SYNC",
-                    format!("Downloading {} item(s)", &config.items.len(),).as_str(),
-                    0,
-                    Some(cli::CLI_GREEN_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "CMD-SYNC",
+                format!("Downloading {} item(s)", &config.items.len(),).as_str(),
+                0,
+                Some(cli::CLI_GREEN_HEADER)
+            );
 
             for item in config.items {
                 let file_path = &temp_dir_path.join(&(item.clone() + ".zip"));
@@ -192,14 +196,13 @@ async fn main() {
                 }
             }
 
-            if !cli.quiet {
-                cli::log_header(
-                    "CMD-SYNC",
-                    format!("Downloading {} block(s)", &config.blocks.len(),).as_str(),
-                    0,
-                    Some(cli::CLI_GREEN_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "CMD-SYNC",
+                format!("Downloading {} block(s)", &config.blocks.len(),).as_str(),
+                0,
+                Some(cli::CLI_GREEN_HEADER)
+            );
 
             for item in config.blocks {
                 let file_path = &temp_dir_path.join(&(item.clone() + ".zip"));
@@ -230,14 +233,13 @@ async fn main() {
                 }
             }
 
-            if !cli.quiet {
-                cli::log_header(
-                    "CMD-SYNC",
-                    format!("Downloading {} macroblock(s)", &config.macroblocks.len(),).as_str(),
-                    0,
-                    Some(cli::CLI_GREEN_HEADER),
-                );
-            }
+            log_nq!(
+                cli,
+                "CMD-SYNC",
+                format!("Downloading {} macroblock(s)", &config.macroblocks.len(),).as_str(),
+                0,
+                Some(cli::CLI_GREEN_HEADER)
+            );
 
             for item in config.macroblocks {
                 let file_path = &temp_dir_path.join(&(item.clone() + ".zip"));
@@ -269,9 +271,7 @@ async fn main() {
                 }
             }
 
-            if !cli.quiet {
-                cli::log_header("CMD-SYNC", "Done!", 0, Some(cli::CLI_GREEN_HEADER));
-            }
+            log_nq!(cli, "CMD-SYNC", "Done!", 0, Some(cli::CLI_GREEN_HEADER));
         }
     }
 
